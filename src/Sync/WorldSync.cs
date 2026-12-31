@@ -36,7 +36,7 @@ namespace NunMP.Sync
         static bool IsTool(ItemInteractable it) => it.name.Contains("Radar") || it.name.Contains("Flashlight");
 
         // FSMs that are per-player presentation / position triggers: never replicated.
-        static readonly Regex LocalOnly = new Regex("Killer|CRT|Video_Cameras|Vhs|LoseLife|Death Scene|Intro Outro|Credits|CFV|Snapshot|Enter Building|Can Pass|Player Detect|Warp to|Ending|EndTrigger|Scare|Ghost|Flashlight|Main menu|Bootup");
+        static readonly Regex LocalOnly = new Regex(Variant.LocalOnly + "|Killer|CRT|Vhs|LoseLife|Death Scene|Intro Outro|Credits|CFV|Snapshot|Enter Building|Can Pass|Player Detect|Warp to|EndTrigger|Scare|Ghost|Flashlight|Main menu|Bootup");
 
         public static void Init()
         {
@@ -78,7 +78,7 @@ namespace NunMP.Sync
         // One lighter per survivor, all in the main lighter's own drawer (so nobody has to hunt). Runs on every
         // peer before IDs are taken, with the same player count, so the clones match everywhere.
         public static ItemInteractable MainLighter() =>
-            Object.FindObjectsOfType<ItemInteractable>().FirstOrDefault(i => i.GetComponent<LighterToggleTEMP>() && i.transform.root.name == "Scripted Main Game OFF" && !i.name.Contains("MP"));
+            Object.FindObjectsOfType<ItemInteractable>().FirstOrDefault(i => i.GetComponent<LighterToggleTEMP>() && i.transform.root.name == Variant.PuzzleRoot && !i.name.Contains("MP"));
 
         public static int Survivors => DevSurvivors > 0 ? DevSurvivors : Session.Peers.Count - (Session.Mode == NunMode.Id ? 1 : 0);
         // dev: NUNMP_SURVIVORS=8 fakes a full lobby's lighters/radios with 2 lab copies
@@ -190,7 +190,10 @@ namespace NunMP.Sync
                 case WEv.ItemTaken:
                     {
                         var it = Get<ItemInteractable>(id);
-                        if (it) it.gameObject.SetActive(false);
+                        if (!it) break;
+                        it.gameObject.SetActive(false);
+                        // e.g. the statue head hangs on a corpse by this; the game unhooks it only in the holder's equip event
+                        var follow = it.GetComponent<FollowPositionAndRotation>(); if (follow) follow.enabled = false;
                         break;
                     }
                 case WEv.ItemThrown:
@@ -261,7 +264,7 @@ namespace NunMP.Sync
                 if (owner && owner.name == "Ending trigger" && owner.transform.parent && owner.transform.parent.name.StartsWith("Barbed Wire Puzzle"))
                 {
                     owner.GetComponent<GraphOwner>()?.StopBehaviour();
-                    if (PlayerSync.Local && PlayerSync.Local.health && PlayerSync.Local.health.isAlive()) PlayerSync.Local.health.Damage(500f);
+                    if (PlayerSync.Local && PlayerSync.Local.Health() && PlayerSync.Local.Health().isAlive()) PlayerSync.Local.Health().Damage(500f);
                     Plugin.Log.LogInfo("barbed wire pit -> normal death (co-op)");
                     __result = Status.Success;
                     return false;
@@ -396,7 +399,7 @@ namespace NunMP.Sync
         [HarmonyPatch(typeof(ItemInteractable), nameof(ItemInteractable.Interact))]
         static class TakeHook
         {
-            static void Prefix(ItemInteractable __instance, out bool __state) { __state = !__instance.CantPickUp && !IsTool(__instance); HookDepth++; }
+            static void Prefix(ItemInteractable __instance, out bool __state) { __state = __instance.CanTake() && !IsTool(__instance); HookDepth++; }
             static void Postfix(ItemInteractable __instance, bool __state)
             {
                 HookDepth--;

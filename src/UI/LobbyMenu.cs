@@ -25,6 +25,7 @@ namespace NunMP.UI
 
         void Start()
         {
+            show = SceneManager.GetActiveScene().name == "Nun Bootup"; // 1.1.6 boots straight into it
             SceneManager.sceneLoaded += (s, _) => show = s.name == "Nun Bootup";
             SteamLobby.OnEntered = owner =>
             {
@@ -72,7 +73,7 @@ namespace NunMP.UI
         {
             if (!show) return;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            win = GUILayout.Window(0x4E554E, win, Draw, "Nun Massacre Multiplayer " + Session.Version + "   (F2 hide)");
+            win = GUILayout.Window(0x4E554E, win, Draw, "Nun Massacre Multiplayer " + Session.Version + Variant.Tag + "   (F2 hide)");
         }
 
         void Draw(int _)
@@ -101,19 +102,22 @@ namespace NunMP.UI
                 GUILayout.EndHorizontal();
                 GUI.enabled = true;
                 // the nun player chooses her look
+                if (Variant.NunSkins.Length > 0)
+                {
                 bool iPick = Rules.NunSlot == Session.MySlot || (Session.IsHost && Rules.NunSlot == 255);
                 GUILayout.Label(iPick ? "YOUR NUN" : "NUN LOOK (the nun player picks)");
                 GUI.enabled = iPick && !Session.GameStarted;
                 GUILayout.BeginHorizontal();
-                foreach (var sk in Rules.Skins)
-                    if (GUILayout.Toggle(Rules.NunSkin == (byte)sk.id, sk.label) && Rules.NunSkin != (byte)sk.id)
+                foreach (var sk in Variant.NunSkins)
+                    if (GUILayout.Toggle(Rules.NunSkin == sk.id, sk.label) && Rules.NunSkin != sk.id)
                     {
-                        var b = (byte)sk.id;
+                        var b = sk.id;
                         if (Session.IsHost) { Rules.NunSkin = b; Session.SendRoster(); }
                         else Session.SendPref(b);
                     }
                 GUILayout.EndHorizontal();
                 GUI.enabled = true;
+                }
             }
             var before = Rules.Describe;
             Rules.DrawEditor((!Session.Active || Session.IsHost) && !Session.GameStarted);

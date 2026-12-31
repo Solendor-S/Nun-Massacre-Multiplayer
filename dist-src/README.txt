@@ -1,4 +1,4 @@
-NUN MASSACRE MULTIPLAYER (NunMP) 0.6.4 - co-op, 2-8 players vs the nun
+NUN MASSACRE MULTIPLAYER (NunMP) 0.6.5 - co-op, 2-8 players vs the nun
 =======================================================================
 
 NEEDS

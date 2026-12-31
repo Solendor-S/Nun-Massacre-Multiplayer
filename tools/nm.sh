@@ -3,7 +3,7 @@
 # Finds the install the pid runs from via its nunmp_out_<pid>.txt marker (dev uses two lab copies).
 pid="$1"; shift
 G=""
-for d in /c/Games/NunMassacre-MP /c/Games/NunMassacre-MP2; do [ -f "$d/BepInEx/nunmp_out_$pid.txt" ] && G="$d/BepInEx"; done
+for d in /c/Games/NunMassacre{,116}-MP{,2}; do [ -f "$d/BepInEx/nunmp_out_$pid.txt" ] && G="$d/BepInEx"; done
 [ -z "$G" ] && { echo "no bridge marker for pid $pid"; exit 1; }
 out="$G/nunmp_out_$pid.txt"; : > "$out"
 printf '%s\n' "$@" > "$G/nunmp_cmd_$pid.txt"

@@ -51,7 +51,7 @@ namespace NunMP.Sync
         {
             if (mine.TryGetValue(m, out var o))
             {
-                if (m.ismoving || Time.time - o.lastMove < 0.4f) return; // I am actively moving it
+                if (m.IsMoving() || Time.time - o.lastMove < 0.4f) return; // I am actively moving it
                 mine.Remove(m);                                           // resting: they take over
             }
             if (!theirs.TryGetValue(m, out var f))
@@ -88,7 +88,7 @@ namespace NunMP.Sync
                 var m = kv.Key; var o = kv.Value;
                 if (!m || Time.time > o.until) { mine.Remove(m); continue; }
                 var t = m.transform;
-                if (m.ismoving) o.until = Time.time + 1.5f; // keep streaming while held + settle time
+                if (m.IsMoving()) o.until = Time.time + 1.5f; // keep streaming while held + settle time
                 if ((t.position - o.p).sqrMagnitude < 1e-6f && Quaternion.Angle(t.rotation, o.r) < 0.2f) continue;
                 o.p = t.position; o.r = t.rotation; o.lastMove = Time.time; o.until = Mathf.Max(o.until, Time.time + 1f);
                 var id = WorldSync.Id(m);

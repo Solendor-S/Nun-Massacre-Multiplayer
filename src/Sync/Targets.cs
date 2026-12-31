@@ -103,10 +103,10 @@ namespace NunMP.Sync
 
         public static string Debug => !HostMP ? "" :
             $"target={(Current == LocalSlot ? "host" : "slot " + Current)} spot={Time.time - lastSpot:0}s ago host={Dist(LocalSlot):0.0}m " +
-            string.Join(" ", PlayerSync.Puppets.Values.Where(p => p && p.Dummy != null).Select(p => $"s{p.Slot}={Dist(p.Slot):0.0}m{(p.Dummy.Eligible ? "" : "(x)")} f={p.Flags}")) +
+            Util.Join(" ", PlayerSync.Puppets.Values.Where(p => p && p.Dummy != null).Select(p => $"s{p.Slot}={Dist(p.Slot):0.0}m{(p.Dummy.Eligible ? "" : "(x)")} f={p.Flags}")) +
             " | " + SensePatches.LastSight;
 
-        static bool LocalEligible => PlayerSync.Local && PlayerSync.Local.health && PlayerSync.Local.health.isAlive();
+        static bool LocalEligible => PlayerSync.Local && PlayerSync.Local.Health() && PlayerSync.Local.Health().isAlive();
 
         void Update()
         {
@@ -222,7 +222,7 @@ namespace NunMP.Sync
                             if (ok && hit.collider.transform == pt) { vis = true; break; }
                         }
                     if (vis) seen.Add(d.Slot);
-                    LastSight = $"mask={string.Join("+", Enumerable.Range(0, 32).Where(i => (__instance.sightLayers.value.value & (1 << i)) != 0).Select(LayerMask.LayerToName))} calls={++calls} d={dist:0.0} ang={ang:0}/{__instance.viewAngle.value:0} max={__instance.maxDistance.value:0} {(vis ? "SEEN" : why)} local={__result}";
+                    LastSight = $"mask={Util.Join("+", Enumerable.Range(0, 32).Where(i => (__instance.sightLayers.value.value & (1 << i)) != 0).Select(LayerMask.LayerToName))} calls={++calls} d={dist:0.0} ang={ang:0}/{__instance.viewAngle.value:0} max={__instance.maxDistance.value:0} {(vis ? "SEEN" : why)} local={__result}";
                 }
                 Targets.Spotted(seen);
                 __result = seen.Count > 0;

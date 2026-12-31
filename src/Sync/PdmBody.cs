@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+#if !NM116
 using Newtonsoft.Json;
+#endif
 using UnityEngine;
 
 namespace NunMP.Sync
@@ -54,7 +56,11 @@ namespace NunMP.Sync
         {
             var file = Path.Combine(Dir, "model.json");
             if (!File.Exists(file)) throw new FileNotFoundException("run tools/pdm_export.py (needs Power Drill Massacre)", file);
+#if NM116
+            var m = ParadoxNotion.Serialization.JSONSerializer.Deserialize<Model>(File.ReadAllText(file)); // no Newtonsoft in 1.1.6; NodeCanvas ships a parser
+#else
             var m = JsonConvert.DeserializeObject<Model>(File.ReadAllText(file));
+#endif
             var t = new Dictionary<string, Transform>();
             GameObject root = null;
             foreach (var b in m.skeleton)

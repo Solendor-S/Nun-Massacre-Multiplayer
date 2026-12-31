@@ -87,7 +87,7 @@ namespace NunMP
             switch (cmd)
             {
                 case "buttons":
-                    return string.Join("\n", FindObjectsOfType<Button>().Where(b => b.isActiveAndEnabled)
+                    return Util.Join("\n", FindObjectsOfType<Button>().Where(b => b.isActiveAndEnabled)
                         .Select(b => $"{Plugin.Path_(b.transform)} | {b.GetComponentInChildren<Text>()?.text}"));
                 case "click":
                     var btn = FindObjectsOfType<Button>().FirstOrDefault(b => b.isActiveAndEnabled &&
@@ -101,24 +101,24 @@ namespace NunMP
                     return $"scene={SceneManager.GetActiveScene().name} timeScale={Time.timeScale} player={(p ? p.transform.position.ToString() : "none")} nun={(Sync.NunSync.Killer ? Sync.NunSync.Killer.transform.position.ToString() + " " + Sync.NunSync.HostState : "-")} {Sync.Targets.Debug}";
                 case "layout": // hash of every interactable's position: equal on all peers => same random layout
                     var items = FindObjectsOfType<GrannyClone.Interactable>().Select(i => Plugin.Path_(i.transform) + i.transform.position.ToString("F0")).OrderBy(s => s).ToList();
-                    File.WriteAllLines(Path.Combine(Plugin.DumpDir, $"layout_{System.Diagnostics.Process.GetCurrentProcess().Id}.txt"), items);
-                    return $"seed={Sync.GameFlow.Seed} {items.Count} interactables hash={string.Join("|", items).GetHashCode():X8}";
+                    File.WriteAllLines(Path.Combine(Plugin.DumpDir, $"layout_{System.Diagnostics.Process.GetCurrentProcess().Id}.txt"), items.ToArray());
+                    return $"seed={Sync.GameFlow.Seed} {items.Count} interactables hash={Util.Join("|", items).GetHashCode():X8}";
                 case "press":pressUntil = Time.unscaledTime + 0.3f; return "pressing Mouse0 for FSM conditions";
                 case "host":Net.Session.StartHost(new Net.UdpTransport(true), "host"); return Net.Session.Status;
                 case "join": Net.Session.StartClient(new Net.UdpTransport(false), "client"); return Net.Session.Status;
                 case "start": Sync.GameFlow.HostStart(); return "starting";
                 case "session":
-                    return Net.Session.Status + "\n" + string.Join("\n", Net.Session.Peers.Values.Select(x => $"slot {x.Slot} {x.Name} {x.Id}"));
+                    return Net.Session.Status + "\n" + Util.Join("\n", Net.Session.Peers.Values.Select(x => $"slot {x.Slot} {x.Name} {x.Id}"));
                 case "dump": GetComponent<Plugin>().SendMessage("Dump"); return "dumped";
                 case "animators":
-                    return string.Join("\n", Resources.FindObjectsOfTypeAll<Animator>().Where(a => a.gameObject.scene.IsValid())
+                    return Util.Join("\n", Resources.FindObjectsOfTypeAll<Animator>().Where(a => a.gameObject.scene.IsValid())
                         .Select(a => $"{Plugin.Path_(a.transform)} human={a.isHuman} avatar={a.avatar?.name} ctrl={a.runtimeAnimatorController?.name} active={a.gameObject.activeInHierarchy} smr={a.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length}"));
                 case "params": // params <pathSuffix>
                     var an = Resources.FindObjectsOfTypeAll<Animator>().FirstOrDefault(x => x.gameObject.scene.IsValid() && Plugin.Path_(x.transform).EndsWith(arg));
                     if (!an) return "no animator";
                     var ac = an.runtimeAnimatorController;
-                    return $"ctrl={ac?.name} clips={string.Join(",", ac ? ac.animationClips.Select(c => c.name).Distinct() : new string[0])}\n" +
-                        (an.isActiveAndEnabled ? string.Join(",", an.parameters.Select(p => $"{p.name}:{p.type}")) : "(inactive, params need active animator)");
+                    return $"ctrl={ac?.name} clips={Util.Join(",", ac ? ac.animationClips.Select(c => c.name).Distinct() : new string[0])}\n" +
+                        (an.isActiveAndEnabled ? Util.Join(",", an.parameters.Select(p => $"{p.name}:{p.type}")) : "(inactive, params need active animator)");
                 case "shot": // shot <file.png> (this instance only)
                     ScreenCapture.CaptureScreenshot(arg); return "shot " + arg;
                 case "tp": // tp x y z  |  tp nun  |  tp <slot>
@@ -149,7 +149,7 @@ namespace NunMP
                         if (!d) return "no DoorOpener";
                         var t = k.transform;
                         var hitOk = Physics.SphereCast(t.position + t.TransformDirection(d.offset), d.radius, t.forward, out var hi, d.castDist, d.layerMask);
-                        var mask = string.Join("|", Enumerable.Range(0, 32).Where(i => (d.layerMask.value & (1 << i)) != 0).Select(LayerMask.LayerToName));
+                        var mask = Util.Join("|", Enumerable.Range(0, 32).Where(i => (d.layerMask.value & (1 << i)) != 0).Select(LayerMask.LayerToName));
                         return $"enabled={d.enabled} active={d.isActiveAndEnabled} offset={d.offset} r={d.radius} dist={d.castDist} force={d.force} mask={mask} hit={(hitOk ? Plugin.Path_(hi.collider.transform) + " kin=" + hi.collider.attachedRigidbody?.isKinematic + " canMove=" + hi.collider.GetComponent<GrannyClone.MoveInteractable>()?.CanMove + " door=" + (hi.collider.GetComponent<GrannyClone.Door>() != null) + " " + Sync.DoorSync.Describe(hi.collider.GetComponent<GrannyClone.MoveInteractable>()) : "none")} listeners={GrannyClone.MessagesGranny.DoorOpenEvent?.GetInvocationList().Length}";
                     }
                 case "lookat": // lookat x y z: aim my body + camera at a point
@@ -160,6 +160,12 @@ namespace NunMP
                         pl.transform.rotation = Quaternion.LookRotation(flat);
                         cam.localRotation = Quaternion.Euler(-Mathf.Atan2(d.y, flat.magnitude) * Mathf.Rad2Deg, 0, 0);
                         return "looking";
+                    }
+                case "rots": // rots <pathSuffix>: local position + rotation up the chain
+                    {
+                        var tr = Resources.FindObjectsOfTypeAll<Transform>().FirstOrDefault(t => t.gameObject.scene.IsValid() && Plugin.Path_(t).EndsWith(arg));
+                        var o = ""; for (; tr; tr = tr.parent) o += $"{tr.name} pos={tr.localPosition} rot={tr.localEulerAngles}\n";
+                        return o;
                     }
                 case "facenun":
                     {
@@ -188,11 +194,11 @@ namespace NunMP
                         if (Net.Session.IsHost) Net.Session.SendRoster();
                         return Sync.Rules.Describe;
                     }
-                case "die":Sync.PlayerSync.Local.health.Damage(500f); return "ouch";
+                case "die":Sync.PlayerSync.Local.Health().Damage(500f); return "ouch";
                 case "steamhost": Net.SteamLobby.Create(Net.Session.Mode); return "creating lobby";
                 case "steamstatus": return $"ready={Net.SteamLobby.Ready} err='{Net.SteamLobby.Error}' lobby={Net.SteamLobby.Lobby.m_SteamID} members={Net.SteamLobby.Members.Count} session='{Net.Session.Status}' {Net.SteamLobby.Debug}";
                 case "lives":
-                    return $"pool={Sync.LivesSync.Pool} local={(LivesSystem.instance ? LivesSystem.instance.currentLives : -9)} spectating={Sync.LivesSync.Spectating} hp={Sync.PlayerSync.Local?.health?.HealthMeter} scene={SceneManager.GetActiveScene().name}";
+                    return $"pool={Sync.LivesSync.Pool} local={(LivesSystem.instance ? LivesSystem.instance.currentLives : -9)} spectating={Sync.LivesSync.Spectating} hp={Sync.PlayerSync.Local.Health()?.HealthMeter} scene={SceneManager.GetActiveScene().name}";
                 case "turn": // turn <degrees>
                     { var pl = GameObject.FindGameObjectWithTag("Player"); pl.transform.Rotate(0, float.Parse(arg), 0); return "yaw " + pl.transform.eulerAngles.y; }
                 case "inspect": // inspect <pathSuffix>: hierarchy with layers + colliders
@@ -202,13 +208,13 @@ namespace NunMP
                         var sb2 = new StringBuilder($"queriesHitTriggers={Physics.queriesHitTriggers}\n");
                         foreach (var t in t0.GetComponentsInChildren<Transform>(true))
                         {
-                            var cols = string.Join(",", t.GetComponents<Collider>().Select(c => $"{c.GetType().Name}{(c.isTrigger ? "(T)" : "")}"));
+                            var cols = Util.Join(",", t.GetComponents<Collider>().Select(c => $"{c.GetType().Name}{(c.isTrigger ? "(T)" : "")}"));
                             sb2.AppendLine($"{Plugin.Path_(t).Substring(Plugin.Path_(t0).Length)} layer={LayerMask.LayerToName(t.gameObject.layer)} local={t.localPosition} {cols}");
                         }
                         foreach (var rd in Resources.FindObjectsOfTypeAll<GrannyClone.RaycastDamage>().Where(x => x.gameObject.scene.IsValid()))
                         {
                             var m = (LayerMask)typeof(GrannyClone.RaycastDamage).GetField("layers", (System.Reflection.BindingFlags)~0).GetValue(rd);
-                            sb2.AppendLine($"RaycastDamage {Plugin.Path_(rd.gameObject.transform)} active={rd.gameObject.activeInHierarchy} layers=" + string.Join("|", Enumerable.Range(0, 32).Where(i => (m.value & (1 << i)) != 0).Select(LayerMask.LayerToName)));
+                            sb2.AppendLine($"RaycastDamage {Plugin.Path_(rd.gameObject.transform)} active={rd.gameObject.activeInHierarchy} layers=" + Util.Join("|", Enumerable.Range(0, 32).Where(i => (m.value & (1 << i)) != 0).Select(LayerMask.LayerToName)));
                         }
                         return sb2.ToString();
                     }
@@ -216,7 +222,7 @@ namespace NunMP
                     {
                         var t0 = Resources.FindObjectsOfTypeAll<Transform>().FirstOrDefault(t => t.gameObject.scene.IsValid() && Plugin.Path_(t).EndsWith(arg));
                         if (!t0) return "no object";
-                        return string.Join("\n", t0.GetComponentsInChildren<Collider>(true).Select(c => $"{Plugin.Path_(c.transform)} trig={c.isTrigger} center={c.bounds.center} size={c.bounds.size} on={c.enabled && c.gameObject.activeInHierarchy}"));
+                        return Util.Join("\n", t0.GetComponentsInChildren<Collider>(true).Select(c => $"{Plugin.Path_(c.transform)} trig={c.isTrigger} center={c.bounds.center} size={c.bounds.size} on={c.enabled && c.gameObject.activeInHierarchy}"));
                     }
                 case "event": // event <ownerPathSuffix> <eventName>
                     {
@@ -249,7 +255,7 @@ namespace NunMP
                         var own = Resources.FindObjectsOfTypeAll<NodeCanvas.Framework.GraphOwner>().FirstOrDefault(o => o.gameObject.scene.IsValid() && Plugin.Path_(o.transform).EndsWith(arg));
                         var refs = own?.graph?._objectReferences;
                         if (refs == null) return "no refs";
-                        return string.Join("\n", refs.Select((o, i) =>
+                        return Util.Join("\n", refs.Select((o, i) =>
                         {
                             var s = $"[{i}] {o?.GetType().Name} {(o is Component c ? Plugin.Path_(c.transform) : o is GameObject g ? Plugin.Path_(g.transform) : o?.name)}";
                             var au = o is AudioSource a0 ? a0 : o is GameObject g2 ? g2.GetComponent<AudioSource>() : o is Component c2 ? c2.GetComponent<AudioSource>() : null;
@@ -264,17 +270,17 @@ namespace NunMP
                 case "nunplace": { var v = arg.Split(' ').Select(float.Parse).ToArray(); Sync.NunPlayer.TestPlace(new Vector3(v[0], v[1], v[2]), v[3], v[4]); return "placed"; }
                 case "nunlean": Sync.NunPlayer.TestLean = float.Parse(arg); Sync.NunPlayer.TestMove = Vector3.zero; Sync.NunPlayer.TestUntil = Time.time + 4; return "leaning";
                 case "nuncrouch": Sync.NunPlayer.TestCrouch = arg == "1"; return "crouch " + arg;
-                case "tape": { var t = Resources.FindObjectsOfTypeAll<Transform>().FirstOrDefault(x => x.gameObject.scene.IsValid() && Plugin.Path_(x) == "Global/Video_Cameras/Vhs Damage Cam Fsm/Tape Damage"); return "tape=" + (t ? t.gameObject.activeSelf.ToString() : "?"); }
+                case "tape": { var t = Resources.FindObjectsOfTypeAll<Transform>().FirstOrDefault(x => x.gameObject.scene.IsValid() && Plugin.Path_(x) == Variant.VhsCam + "/Tape Damage"); return "tape=" + (t ? t.gameObject.activeSelf.ToString() : "?"); }
                 case "aiwarp": { var v = arg.Split(' ').Select(float.Parse).ToArray(); var ag = Sync.NunSync.Killer.GetComponent<UnityEngine.AI.NavMeshAgent>(); return ag.Warp(new Vector3(v[0], v[1], v[2])) ? "warped" : "warp failed"; }
                 case "nunsprint": Sync.NunPlayer.TestSprint = arg == "1"; return "sprint " + arg;
                 case "nun": return $"iAmNun={Sync.NunMode.IAmNun} active={Sync.NunMode.Active} aim={Sync.NunPlayer.AimSlot} stamina={Sync.NunPlayer.Stamina:0.00} sprinting={Sync.NunMode.Sprinting} sneak={Sync.NunMode.Sneaking} lurk={Sync.NunPlayer.Lurking} seenAgo={Sync.NunPlayer.SeenAgo:0} pings={Sync.NunPlayer.PingsOn} shot={Sync.NunPlayer.ShotLeft:0} fov={(Camera.main ? Camera.main.fieldOfView : 0):0} nunpos={(Sync.NunSync.Killer ? Sync.NunSync.Killer.transform.position.ToString() : "-")} {Sync.NunMode.SeeDebug}";
                 case "pref": Net.Session.SendPref(byte.Parse(arg)); if (Net.Session.IsHost) { Sync.Rules.NunSkin = byte.Parse(arg); Net.Session.SendRoster(); } return "pref " + arg;
-                case "skin": return $"current={SkinSwapper.CurrentID} rule={Sync.Rules.NunSkin} model={(Sync.NunSync.Killer ? string.Join(",", Sync.NunSync.Killer.transform.Find("Model").Cast<Transform>().Where(t => t.gameObject.activeSelf).Select(t => t.name)) : "-")}";
+                case "skin": return $"current={Variant.SkinName} rule={Sync.Rules.NunSkin} model={(Sync.NunSync.Killer ? Util.Join(",", Sync.NunSync.Killer.transform.Find("Model").Cast<Transform>().Where(t => t.gameObject.activeSelf).Select(t => t.name)) : "-")}";
                 case "takeradio": Sync.Radio.Take(int.Parse(arg)); return Sync.Radio.Debug;
                 case "radiotone": Sync.Voice.TestRadio = true; Sync.Voice.ToneTest(float.Parse(arg)); return "radio tone";
                 case "mictest": Sync.Voice.MicTest = arg == "1"; return "mictest " + arg;
                 case "micstatus": return $"status={Sync.Voice.Status} level={Sync.Voice.MyLevel:0.000} tx={Sync.Voice.Transmitting} result={Sync.Voice.LastResult} decode={Sync.Voice.LastDecode} pkt={Sync.Voice.LastPacket}B pcm={Sync.Voice.LastPcm}B peak={Sync.Voice.Peak}";
-                case "mics": return string.Join(" | ", Microphone.devices) + " -> using " + Sync.DirectMic.Device + " direct=" + Sync.DirectMic.UseDirect + " boost=" + Sync.DirectMic.Boost;
+                case "mics": return Util.Join(" | ", Microphone.devices) + " -> using " + Sync.DirectMic.Device + " direct=" + Sync.DirectMic.UseDirect + " boost=" + Sync.DirectMic.Boost;
                 case "testptt": Sync.Voice.TestPTT = arg == "1"; return "ptt " + arg;
                 case "f2": UI.LobbyMenu.TestToggle = true; return "toggled";
                 case "cursor": return $"lock={Cursor.lockState} visible={Cursor.visible} canMouseLook={Sync.PlayerSync.Local?.firstPersonController?.canMouseLook} panel={UI.LobbyMenu.Open}";
@@ -291,16 +297,16 @@ namespace NunMP
                 case "audio": // nun audio sources currently playing
                     {
                         var root = GameObject.Find("Characters/Killer Stuff new/Audio Follow Killer");
-                        return root ? string.Join(" | ", root.GetComponentsInChildren<AudioSource>(true).Where(a => a.isPlaying).Select(a => $"{a.name}{(a.mute ? "(muted)" : "")} v={a.volume:0.##}")) : "no root";
+                        return root ? Util.Join(" | ", root.GetComponentsInChildren<AudioSource>(true).Where(a => a.isPlaying).Select(a => $"{a.name}{(a.mute ? "(muted)" : "")} v={a.volume:0.##}")) : "no root";
                     }
                 case "srcinfo": // srcinfo <pathSuffix>: how a game AudioSource is set up (mixer, spatializer, rolloff, siblings)
                     {
                         var src0 = Resources.FindObjectsOfTypeAll<AudioSource>().FirstOrDefault(x => x.gameObject.scene.IsValid() && Plugin.Path_(x.transform).EndsWith(arg));
                         if (!src0) return "no source";
-                        return $"{Plugin.Path_(src0.transform)} out={src0.outputAudioMixerGroup?.name}/{src0.outputAudioMixerGroup?.audioMixer?.name} spatialize={src0.spatialize} blend={src0.spatialBlend} rolloff={src0.rolloffMode} min={src0.minDistance} max={src0.maxDistance} reverbZoneMix={src0.reverbZoneMix} comps={string.Join(",", src0.GetComponents<Component>().Select(c => c.GetType().Name))}";
+                        return $"{Plugin.Path_(src0.transform)} out={src0.outputAudioMixerGroup?.name}/{src0.outputAudioMixerGroup?.audioMixer?.name} spatialize={src0.spatialize} blend={src0.spatialBlend} rolloff={src0.rolloffMode} min={src0.minDistance} max={src0.maxDistance} reverbZoneMix={src0.reverbZoneMix} comps={Util.Join(",", src0.GetComponents<Component>().Select(c => c.GetType().Name))}";
                     }
                 case "which": // which <ComponentTypeName>
-                    return string.Join("\n", Resources.FindObjectsOfTypeAll<Component>().Where(c => c && c.gameObject.scene.IsValid() && c.GetType().Name == arg).Take(20).Select(c => Plugin.Path_(c.transform)));
+                    return Util.Join("\n", Resources.FindObjectsOfTypeAll<Component>().Where(c => c && c.gameObject.scene.IsValid() && c.GetType().Name == arg).Take(20).Select(c => Plugin.Path_(c.transform)));
                 case "events": // events <pathSuffix>|<Component>|<UnityEvent field>  (or state:<i> for StateInteractable states)
                     {
                         var a4 = arg.Split('|');
@@ -311,7 +317,7 @@ namespace NunMP
                         if (a4[2].StartsWith("state:")) ev = ((GrannyClone.StateInteractable)comp).states[int.Parse(a4[2].Substring(6))].OnStartEvent;
                         else ev = comp.GetType().GetField(a4[2], (System.Reflection.BindingFlags)~0)?.GetValue(comp) as UnityEngine.Events.UnityEventBase;
                         if (ev == null) return "no event";
-                        return string.Join("\n", Enumerable.Range(0, ev.GetPersistentEventCount()).Select(i =>
+                        return Util.Join("\n", Enumerable.Range(0, ev.GetPersistentEventCount()).Select(i =>
                         {
                             var tg = ev.GetPersistentTarget(i);
                             var tp = tg is Component tc ? Plugin.Path_(tc.transform) : tg is GameObject tgo ? Plugin.Path_(tgo.transform) : tg?.name;
@@ -327,7 +333,7 @@ namespace NunMP
                         var comp = tr.GetComponents<Component>().FirstOrDefault(x => x && x.GetType().Name == a3[1]);
                         if (!comp) return "no component";
                         var fi = comp.GetType().GetField(a3[2], (System.Reflection.BindingFlags)~0);
-                        var val = fi?.GetValue(comp); return fi == null ? "no field" : val is System.Array arr ? string.Join(", ", arr.Cast<object>().Select(o => o is Component cc2 && cc2 ? Plugin.Path_(cc2.transform) + " layer=" + LayerMask.LayerToName(cc2.gameObject.layer) + " cols=" + string.Join(",", cc2.GetComponents<Collider>().Select(x => x.GetType().Name + (x.isTrigger ? "(T)" : ""))) : o?.ToString())) : $"{val}";
+                        var val = fi?.GetValue(comp); return fi == null ? "no field" : val is System.Array arr ? Util.Join(", ", arr.Cast<object>().Select(o => o is Component cc2 && cc2 ? Plugin.Path_(cc2.transform) + " layer=" + LayerMask.LayerToName(cc2.gameObject.layer) + " cols=" + Util.Join(",", cc2.GetComponents<Collider>().Select(x => x.GetType().Name + (x.isTrigger ? "(T)" : ""))) : o?.ToString())) : $"{val}";
                     }
                 case "interact": // interact <pathSuffix>  (as if the local player pressed Action on it)
                     {
@@ -347,14 +353,14 @@ namespace NunMP
                         return "pushing " + Plugin.Path_(door.transform);
                     }
                 case "interactables": // interactables <filter>
-                    return string.Join("\n", FindObjectsOfType<GrannyClone.Interactable>().Where(x => Plugin.Path_(x.transform).ToLower().Contains(arg.ToLower()))
+                    return Util.Join("\n", FindObjectsOfType<GrannyClone.Interactable>().Where(x => Plugin.Path_(x.transform).ToLower().Contains(arg.ToLower()))
                         .Take(30).Select(x => $"{x.GetType().Name} {Plugin.Path_(x.transform)} @ {x.transform.position} yaw={x.transform.eulerAngles.y:0}"));
                 case "meshes": // every skinned mesh in scene (incl. inactive) + loaded-but-unplaced ones
-                    return string.Join("\n", Resources.FindObjectsOfTypeAll<SkinnedMeshRenderer>()
+                    return Util.Join("\n", Resources.FindObjectsOfTypeAll<SkinnedMeshRenderer>()
                         .Select(s => $"{(s.gameObject.scene.IsValid() ? Plugin.Path_(s.transform) : "[asset] " + s.name)} mesh={s.sharedMesh?.name} bones={s.bones.Length} mat={s.sharedMaterial?.name}")
                         .Where(x => !x.Contains("Ghost child") && !x.Contains("Corpse")).Distinct().Take(120));
                 case "find":
-                    return string.Join("\n", Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.gameObject.scene.IsValid() && t.name.ToLower().Contains(arg.ToLower()))
+                    return Util.Join("\n", Resources.FindObjectsOfTypeAll<Transform>().Where(t => t.gameObject.scene.IsValid() && t.name.ToLower().Contains(arg.ToLower()))
                         .Take(40).Select(t => $"{Plugin.Path_(t)} active={t.gameObject.activeInHierarchy} pos={t.position} yaw={t.eulerAngles.y:0}"));
                 case "call": // call <objectPathSuffix>|<Component>|<method>  (activates the object if needed)
                     var a = arg.Split('|');
@@ -363,6 +369,7 @@ namespace NunMP
                     if (!go.gameObject.activeSelf) go.gameObject.SetActive(true);
                     var c = go.GetComponents<Component>().FirstOrDefault(x => x && x.GetType().Name == a[1]);
                     if (!c) return "no component";
+                    if (c is NodeCanvas.Framework.GraphOwner gown && a[2] == "StartBehaviour") { gown.StartBehaviour(); return "started"; } // signature differs per build
                     c.GetType().GetMethod(a[2], (System.Reflection.BindingFlags)~0, null, System.Type.EmptyTypes, null).Invoke(c, null);
                     return "called";
             }

@@ -14,5 +14,5 @@ for i in 1 2 3 4 5 6; do sleep 2; ./nm.sh $C "tp nun" >/dev/null
   echo "t$i nun=$(./nm.sh $H state | tail -1 | grep -o 'nun=([^)]*) [A-Za-z ]*' | cut -c1-40) | H audio: $(./nm.sh $H audio | tail -1) | C audio: $(./nm.sh $C audio | tail -1)"; done
 ./nm.sh $C die >/dev/null; sleep 12
 echo "after client death | H audio: $(./nm.sh $H audio | tail -1) | C audio: $(./nm.sh $C audio | tail -1)"
-grep -h -E 'poked the nun|extra lighter|nun target' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | tail -8
+grep -h -E 'poked the nun|extra lighter|nun target' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | tail -8
 echo "$H $C"

@@ -32,7 +32,7 @@ namespace NunMP.Sync
         public static void Spawn()
         {
             int n = WorldSync.Survivors;
-            var tpl = Object.FindObjectsOfType<ItemInteractable>().FirstOrDefault(i => i.name == "Radar Item" && i.transform.root.name == "Scripted Main Game OFF");
+            var tpl = Object.FindObjectsOfType<ItemInteractable>().FirstOrDefault(i => i.name == "Radar Item" && i.transform.root.name == Variant.PuzzleRoot);
             var lighter = WorldSync.MainLighter();
             if (n <= 0 || !tpl || !lighter) { Plugin.Log.LogWarning($"radios: n={n} model={(bool)tpl} lighter={(bool)lighter}"); return; }
             var ldrawer = lighter.transform.parent;
@@ -70,7 +70,7 @@ namespace NunMP.Sync
             Plugin.Log.LogInfo("picked up a radio");
         }
 
-        public static string Debug => $"hasRadio={HasRadio} radios={string.Join(",", radios.Select(r => r && r.activeSelf ? "1" : "0"))}";
+        public static string Debug => $"hasRadio={HasRadio} radios={Util.Join(",", radios.Select(r => r && r.activeSelf ? "1" : "0"))}";
     }
 
     public class RadioPickup : Interactable

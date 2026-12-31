@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # doortest.sh: nun player walks into a real interior door from both sides; does it open (on both screens)?
-cd "$(dirname "$0")"
+cd "$(dirname "$0")"; ROOT="Scripted Main Game OFF"; [ "$NM" = 116 ] && ROOT="Scripted Stuff new"
 set -- $(MODE=nunplayer NUNSLOT=1 ./mp2.sh 2>/dev/null | tail -1); H=$1; C=$2; sleep 5
-D="Scripted Main Game OFF/_Doors/Right Side/Door right sized (9)/Door Doomster"
+D="$ROOT/_Doors/Right Side/Door right sized (9)/Door Doomster"; [ "$NM" = 116 ] && D="Geometry/First Floor/Lounge/Doors/Door right sized (9)/Door Doomster"
 Y(){ ./nm.sh $1 "interactables Door right sized (9)" | grep -F "$D" | grep -o 'yaw=[0-9]*'; }
 echo "before H:$(Y $H) C:$(Y $C)"
 for s in 2.0 -2.0; do

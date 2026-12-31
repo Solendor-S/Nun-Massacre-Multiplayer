@@ -246,9 +246,9 @@ namespace NunMP.Sync
                 }
         }
 
-        public static string ShortStats => speakers.Count == 0 ? "nobody has talked yet" : string.Join("  ", speakers.Where(kv => kv.Value).Select(kv => $"{(Session.Peers.TryGetValue(kv.Key, out var p) ? p.Name : "#" + kv.Key)}: {kv.Value.Packets} pk, {kv.Value.Underruns} gaps, {kv.Value.Dropped * 1000 / Rate} ms dropped"));
+        public static string ShortStats => speakers.Count == 0 ? "nobody has talked yet" : Util.Join("  ", speakers.Where(kv => kv.Value).Select(kv => $"{(Session.Peers.TryGetValue(kv.Key, out var p) ? p.Name : "#" + kv.Key)}: {kv.Value.Packets} pk, {kv.Value.Underruns} gaps, {kv.Value.Dropped * 1000 / Rate} ms dropped"));
 
-        public static string Debug => string.Join(" ", speakers.Select(kv => kv.Value ? kv.Value.Describe : "")) + " | radio: " + string.Join(" ", radioSpeakers.Select(kv => kv.Value ? kv.Value.Describe : "")) + " " + Radio.Debug;
+        public static string Debug => Util.Join(" ", speakers.Select(kv => kv.Value ? kv.Value.Describe : "")) + " | radio: " + Util.Join(" ", radioSpeakers.Select(kv => kv.Value ? kv.Value.Describe : "")) + " " + Radio.Debug;
     }
 
     // One remote voice: a streaming 3D AudioSource on their head with occlusion + room reverb.

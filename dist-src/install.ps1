@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$expected = "50FF7ED4B6BC7573A94E097EF34705DDCC4660A0"   # itch Definitive Edition 2022.06.08
+$expected = "50FF7ED4B6BC7573A94E097EF34705DDCC4660A0"; $build = "itch Definitive Edition 2022.06.08"   # package.sh swaps this line for 1.1.6
 
 function Pick-Folder($prompt) {
     Add-Type -AssemblyName System.Windows.Forms
@@ -20,7 +20,7 @@ if (-not (Test-Path (Join-Path $Game "Nun Massacre.exe"))) { throw "Nun Massacre
 $asm = Join-Path $Game "Nun Massacre_Data\Managed\Assembly-CSharp.dll"
 $hash = (Get-FileHash $asm -Algorithm SHA1).Hash
 if ($hash -ne $expected) {
-    Write-Warning "Your game build differs from the host's (itch Definitive Edition 2022.06.08). Multiplayer will refuse to connect."
+    Write-Warning "This NunMP download is for: $build. Your game is a different version, so multiplayer will not work."
     if ((Read-Host "Install anyway? (y/n)") -ne "y") { exit 1 }
 }
 

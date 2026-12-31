@@ -30,7 +30,7 @@ namespace NunMP.Sync
                 Get(slot)?.Push(p, yaw, pitch, flags);
             });
             Session.PeerLeft += slot => Remove(slot);
-            MessagesGranny.FlashlightToggleEvent += on => flashOn = on;
+            Variant.HookFlashlight(on => flashOn = on);
             MessagesGranny.LighterToggleEvent += on => lighterOn = on;
             MessagesGranny.VentEnterExitEvent += v => inVent = v;
         }
@@ -72,7 +72,7 @@ namespace NunMP.Sync
             if (flashOn) f |= PlayerFlags.Light;
             if (lighterOn) f |= PlayerFlags.Lighter;
             if (inVent) f |= PlayerFlags.InVent;
-            if (Local.health && !Local.health.isAlive()) f |= PlayerFlags.Dead;
+            if (Local.Health() && !Local.Health().isAlive()) f |= PlayerFlags.Dead;
             if (SeesNun()) f |= PlayerFlags.SeesNun;
             Session.Broadcast(Msg.Player, w =>
             {

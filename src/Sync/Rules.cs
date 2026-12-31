@@ -15,7 +15,6 @@ namespace NunMP.Sync
         public static bool NunHearsVoice = true;
         public static byte NunSlot = 255;        // Play as Nun: who plays her (255 = random at start)
         public static byte NunSkin = 255;        // Play as Nun: SkinID the nun player picked (255 = host's menu choice)
-        public static readonly (SkinID id, string label)[] Skins = { (SkinID.DefaultNun, "Nun"), (SkinID.Clown, "Clown"), (SkinID.Backrooms, "Backrooms"), (SkinID.PDM, "Driller") };
 
         public static void Write(BinaryWriter w) { w.Write((byte)Lives); w.Write((byte)Mode); w.Write((byte)Out); w.Write(NunHearsVoice); w.Write(NunSlot); w.Write(NunSkin); }
         public static void Read(BinaryReader r) { Lives = r.ReadByte(); Mode = (LivesMode)r.ReadByte(); Out = (OutMode)r.ReadByte(); NunHearsVoice = r.ReadBoolean(); NunSlot = r.ReadByte(); NunSkin = r.ReadByte(); }

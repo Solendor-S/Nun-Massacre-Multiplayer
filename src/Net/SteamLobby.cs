@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using Steamworks;
 
 namespace NunMP.Net
@@ -20,8 +19,6 @@ namespace NunMP.Net
         static Callback<LobbyChatUpdate_t> chat;
         static Callback<GameLobbyJoinRequested_t> joinReq;
 
-        [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr LoadLibrary(string path);
-
         public static void Init(string pluginDir)
         {
             if (Ready) return;
@@ -29,7 +26,7 @@ namespace NunMP.Net
             {
                 Environment.SetEnvironmentVariable("SteamAppId", "480");
                 Environment.SetEnvironmentVariable("SteamGameId", "480");
-                LoadLibrary(Path.Combine(pluginDir, "steam_api64.dll")); // so DllImport("steam_api64") resolves from our folder
+                Variant.LoadSteamDll(Path.Combine(pluginDir, Variant.SteamDll));
                 if (!SteamAPI.IsSteamRunning()) { Error = "Steam is not running"; return; }
                 var r = SteamAPI.InitEx(out var msg);
                 if (r != ESteamAPIInitResult.k_ESteamAPIInitResult_OK) { Error = $"SteamAPI init: {r} {msg}"; return; }

@@ -16,5 +16,5 @@ for i in $(seq 1 ${1:-15}); do
   sleep 2; [ -n "$FOLLOW" ] && ./nm.sh $C "tp nun" >/dev/null
   echo "hp H=$(./nm.sh $H "get Characters/Player|fpsHealth|healthMeter" | tail -1) C=$(./nm.sh $C "get Characters/Player|fpsHealth|healthMeter" | tail -1)"; echo "H $(./nm.sh $H state | tail -1 | grep -o 'nun=.*') | C $(./nm.sh $C state | tail -1 | grep -o 'player=([^)]*)')"
 done
-grep -h -E 'nun target|nun hit|Exception' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | head -20
+grep -h -E 'nun target|nun hit|Exception' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | head -20
 echo "$H $C"

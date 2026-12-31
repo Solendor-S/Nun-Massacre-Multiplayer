@@ -14,5 +14,5 @@ PL=$(python -I -c "import sys; x,y,z=map(float,sys.argv[1:4]); print(x, y, z+1.6
 echo "host normal after nun's E: $(./nm.sh $H "$N" | tail -1)"
 S="${NUNMP_SHOTS:-$(cygpath -w "$PWD/../shots")}"; mkdir -p "$(cygpath -u "$S")"  # screenshots (Windows path for the game)
 ./nm.sh $C "shot $S\\nunview3.png" >/dev/null; sleep 1
-grep -h -E 'dragged me out' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log
+grep -h -E 'dragged me out' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log
 echo "$H $C"

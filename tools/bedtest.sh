@@ -10,5 +10,5 @@ echo "chasing: $(./nm.sh $H state | tail -1 | grep -o 'nun=([^)]*) [A-Za-z ]*tar
 ./nm.sh $H "aiwarp 237.8 15.0 30.6" | tail -1; ./nm.sh $C "tp 237.8 15.1 33.0" "facenun" >/dev/null; sleep 0.6
 ./nm.sh $C "interact $B" | tail -1
 for i in $(seq 1 12); do sleep 2; echo "t$i $(./nm.sh $H state | tail -1 | grep -o 'nun=([^)]*) [A-Za-z ]*target=[a-z0-9 ]*') | C $(./nm.sh $C lives | tail -1 | grep -o 'hp=[-0-9]*')"; done
-grep -h -E 'hides under|nun flips|left the bed' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log
+grep -h -E 'hides under|nun flips|left the bed' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log
 echo "$H $C"

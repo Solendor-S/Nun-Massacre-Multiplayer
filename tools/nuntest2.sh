@@ -11,11 +11,11 @@ echo "start  C $(P $C)"; ./nm.sh $C "nunwalk 0 1 3" >/dev/null; sleep 3.5; echo 
 ./nm.sh $C "shot $S\\crouchview.png" >/dev/null; ./nm.sh $C "nuncrouch 0" >/dev/null
 # jumpscare notice: survivor looking at her triggers the sting -> nun told
 ./nm.sh $H "facenun" >/dev/null; sleep 3
-grep -h -E "SAW YOU|jumpscare" /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | tail -2
+grep -h -E "SAW YOU|jumpscare" /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | tail -2
 echo "nun audio: $(./nm.sh $C audio | tail -1)"
 # drag with nobody there -> 30 s cooldown
 ./nm.sh $C "nunkey Mouse1" >/dev/null; sleep 1
 # peek right, survivor screenshots her body; nun screenshots her view (swing cooldown too)
 ./nm.sh $H "tp nun" "facenun" >/dev/null; ./nm.sh $C "nunlean 1" >/dev/null; sleep 1; ./nm.sh $H "shot $S\\peekbody.png" >/dev/null; ./nm.sh $C "nunkey Mouse0" >/dev/null; sleep 0.3; ./nm.sh $C "shot $S\\nunhud.png" >/dev/null; sleep 1
-grep -h -E 'Exception' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | sort | uniq -c | head -5
+grep -h -E 'Exception' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | sort | uniq -c | head -5
 echo "$H $C"

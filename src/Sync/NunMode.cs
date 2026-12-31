@@ -37,7 +37,7 @@ namespace NunMP.Sync
                     case NEv.Hit:
                         {
                             var target = r.ReadByte(); var dmg = r.ReadSingle();
-                            if (target == Session.MySlot && !IAmNun && PlayerSync.Local && PlayerSync.Local.health) PlayerSync.Local.health.Damage(dmg);
+                            if (target == Session.MySlot && !IAmNun && PlayerSync.Local && PlayerSync.Local.Health()) PlayerSync.Local.Health().Damage(dmg);
                             break;
                         }
                     case NEv.Trap: SpawnTrap(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), r.ReadSingle()); break;
@@ -222,7 +222,7 @@ namespace NunMP.Sync
         void LateUpdate()
         {
             if (!Active || IAmNun) return;
-            if (!tape) { tape = Find("Global/Video_Cameras/Vhs Damage Cam Fsm/Tape Damage"); tapeChase = Find("Global/Video_Cameras/Vhs Damage Cam Fsm/Tape Damage Chase"); }
+            if (!tape) { tape = Find(Variant.VhsCam + "/Tape Damage"); tapeChase = Find(Variant.VhsCam + "/Tape Damage Chase"); }
             if (Time.time < staticUntil) { if (tape) tape.SetActive(true); overridden = true; }
             else if (Sneaking) { if (tape) tape.SetActive(false); if (tapeChase) tapeChase.SetActive(false); overridden = true; }
             else if (overridden && tape)

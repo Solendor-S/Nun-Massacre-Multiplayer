@@ -107,18 +107,16 @@ namespace NunMP.Sync
         static void EndLocal()
         {
             Spectating = false;
-            var h = PlayerSync.Local ? PlayerSync.Local.health : null;
+            var h = PlayerSync.Local.Health();
             if (h) h.GameOver();
         }
 
         static void PlayOutro()
         {
-            var io = Object.FindObjectOfType<IntroOutroController>();
-            if (!io) return;
             var me = PlayerSync.Local;
             if (me && me.playerStates) me.playerStates.ChangeState(PlayerStates.States.Cutscene);
             playingRemoteOutro = true;
-            try { io.PlayOutro(); } finally { playingRemoteOutro = false; }
+            try { Variant.PlayOutro(); } finally { playingRemoteOutro = false; }
         }
 
         // ---- vanilla hooks ----
@@ -152,15 +150,11 @@ namespace NunMP.Sync
 
         // Someone reached a real ending (the game's outro scroll): everyone gets it.
         static bool playingRemoteOutro;
-        [HarmonyPatch(typeof(IntroOutroController), nameof(IntroOutroController.StartScroll))]
-        static class OutroHook
+        public static void IEscaped()
         {
-            static void Prefix(bool isIntro)
-            {
-                if (isIntro || !GameFlow.InGame || playingRemoteOutro) return;
-                Plugin.Log.LogInfo("I escaped -> outro for everyone");
-                Session.Broadcast(Msg.Event, w => w.Write((byte)LEv.Escaped), true);
-            }
+            if (!GameFlow.InGame || playingRemoteOutro) return;
+            Plugin.Log.LogInfo("I escaped -> outro for everyone");
+            Session.Broadcast(Msg.Event, w => w.Write((byte)LEv.Escaped), true);
         }
     }
 }

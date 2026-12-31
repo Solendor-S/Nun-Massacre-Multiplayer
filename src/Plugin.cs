@@ -29,6 +29,7 @@ namespace NunMP
             gameObject.AddComponent<Bridge>();
             gameObject.AddComponent<UI.LobbyMenu>();
             Net.SteamLobby.Init(Path.GetDirectoryName(Info.Location));
+            Variant.Init();
             Sync.GameFlow.Init();
             Sync.PlayerSync.Init();
             Sync.NunSync.Init();
@@ -86,7 +87,7 @@ namespace NunMP
         {
             var scene = SceneManager.GetActiveScene();
             var sb = new StringBuilder();
-            foreach (var o in FindObjectsOfType<GraphOwner>(true))
+            foreach (var o in Resources.FindObjectsOfTypeAll<GraphOwner>().Where(x => x.gameObject.scene.IsValid()))
             {
                 sb.AppendLine($"== {Path_(o.transform)}  running={o.isRunning} graph={o.graph?.GetType().Name}:{o.graph?.name}");
                 foreach (var c in o.GetComponents<Component>()) sb.AppendLine($"   comp {c?.GetType().FullName}");
@@ -112,7 +113,7 @@ namespace NunMP
 
         static void Tree(StringBuilder sb, Transform t, int d, int max)
         {
-            var comps = string.Join(",", t.GetComponents<Component>().Where(c => c && !(c is Transform)).Select(c => c.GetType().Name));
+            var comps = Util.Join(",", t.GetComponents<Component>().Where(c => c && !(c is Transform)).Select(c => c.GetType().Name));
             sb.AppendLine($"{new string(' ', d * 2)}{t.name}{(t.gameObject.activeSelf ? "" : " [off]")} [{t.tag}] {comps}");
             if (d < max) foreach (Transform c in t) Tree(sb, c, d + 1, max);
         }

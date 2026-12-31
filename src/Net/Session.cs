@@ -25,9 +25,10 @@ namespace NunMP.Net
     // Star topology: clients talk to the host, which relays player/event packets; voice goes peer to peer. Slot 0 = host.
     public static class Session
     {
-        public const string Version = "0.6.4";
+        public const string Version = "0.6.5";
         public const int MaxPlayers = 8;
-        const float Timeout = 8f;
+        // a PC still loading the level sends nothing: be patient right after our own load
+        static float Timeout => Time.timeSinceLevelLoad < 60f ? 60f : 8f;
 
         public static Transport T;
         public static byte MySlot;
@@ -42,7 +43,7 @@ namespace NunMP.Net
         static float nextPing;
         static string myName = "player";
 
-        public static string GameHash { get; } = Sha1(Path.Combine(Application.dataPath, "Managed", "Assembly-CSharp.dll"));
+        public static string GameHash { get; } = Sha1(Path.Combine(Path.Combine(Application.dataPath, "Managed"), "Assembly-CSharp.dll"));
         static string Sha1(string f) { using (var s = SHA1.Create()) return BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(f))).Replace("-", "").Substring(0, 12); }
 
         public static void On(Msg m, Action<byte, BinaryReader> h)

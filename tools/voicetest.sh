@@ -24,5 +24,5 @@ echo "FAR   H hears: $(./nm.sh $H voice | tail -1 | grep -o 's[0-9]:[^|]*' | hea
 talk $H $C
 echo "H->C  H: $(./nm.sh $H voice | tail -1 | cut -c1-60)"
 echo "H->C  C hears: $(./nm.sh $C voice | tail -1 | grep -o 's0:[^|]*' | head -1)"
-grep -h -E 'Exception|handler Voice' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | sort | uniq -c | head -5
+grep -h -E 'Exception|handler Voice' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | sort | uniq -c | head -5
 echo "$H $C"

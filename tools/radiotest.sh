@@ -12,7 +12,7 @@ echo "after client took radio 0, host: $(./nm.sh $H voice | tail -1 | grep -o 'r
 ./nm.sh $C "tp 202 0 36.5" >/dev/null; sleep 1
 ./nm.sh $C "radiotone 3" >/dev/null; sleep 1.5
 echo "host hears: $(./nm.sh $H voice | tail -1)"
-grep -h -E 'client noise' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | tail -1
+grep -h -E 'client noise' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | tail -1
 # death cue: client next to host, host looking at them
 ./nm.sh $C "tp 0" >/dev/null; sleep 1; ./nm.sh $H "face 1" >/dev/null
 ./nm.sh $C die >/dev/null; sleep 0.6; ./nm.sh $H "shot $S\\death1.png" >/dev/null; sleep 1.2; ./nm.sh $H "shot $S\\death2.png" >/dev/null; sleep 1

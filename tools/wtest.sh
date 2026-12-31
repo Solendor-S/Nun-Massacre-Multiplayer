@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 set -- "$1" "${2:-StateInteractable|stateIndexCurrent}" $(./mp2.sh | tail -1)
 OBJ=$1; FIELD=$2; H=$3; C=$4
 sleep 12
-L1=/c/Games/NunMassacre-MP/player.log; L2=/c/Games/NunMassacre-MP2/player.log
+L1=/c/Games/NunMassacre$NM-MP/player.log; L2=/c/Games/NunMassacre$NM-MP2/player.log
 echo "idle sends after settle: $(grep -h -c -E 'send (state|fsm)' $L1 $L2 | tr '\n' ' ')"
 Q="get $OBJ|$FIELD"
 echo "before H=$(./nm.sh $H "$Q" | tail -1) C=$(./nm.sh $C "$Q" | tail -1)"

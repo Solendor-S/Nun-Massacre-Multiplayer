@@ -34,7 +34,7 @@ You play her in first person, with dark vision, a sprint, a crouch-sneak that fi
 - **Stealth:**
   - Sneak or stand still to **lurk**. Survivors near you don't get the screen static.
   - Noise pings ( ! ) show up only after no one has seen you for 90 s.
-- **Looks:** pick Nun, Clown, Backrooms or Driller.
+- **Looks:** pick Nun, Clown, Backrooms or Driller (Definitive Edition only).
 - **Your voice** reaches survivors deep, distorted and echoing.
 - **Revolver hits** stagger you and lock your powers for 25 s.
 
@@ -48,8 +48,11 @@ You play her in first person, with dark vision, a sprint, a crouch-sneak that fi
 - **Under the hood:** Opus-compressed voice goes peer to peer through Steam's relays, so nobody's IP address is shown.
 
 ## Requirements
-- **Nun Massacre Definitive Edition**, itch.io build **2022.06.08** (Windows). **Every player needs this exact build.**
-  The mod checks it and refuses to connect mismatched games.
+- **One of these two Windows builds of Nun Massacre:**
+  - **Definitive Edition**, itch.io build **2022.06.08**;
+  - **1.1.6**, the older release (its launcher window says 1.1.5).
+
+  **Everyone in a lobby needs the same one.** The mod checks it and refuses to connect mismatched games.
 - **Steam** running and logged in.
   - You'll show as *playing Spacewar*. That's normal: the mod uses Steam's free test app (AppID 480) for lobbies
     and relayed connections.
@@ -59,7 +62,9 @@ You play her in first person, with dark vision, a sprint, a crouch-sneak that fi
   instead of a placeholder. Each player extracts the model from their *own* copy; no PDM files are shipped.
 
 ## Install
-1. Download `NunMP-<version>.zip` from the **[latest release](https://github.com/Solendor-S/Nun-Massacre-Multiplayer/releases/latest)**.
+1. Download the zip for your game from the **[latest release](https://github.com/Solendor-S/Nun-Massacre-Multiplayer/releases/latest)**:
+   - Definitive Edition: `NunMP-<version>.zip`
+   - 1.1.6: `NunMP-<version>-for-1.1.6.zip`
 2. Unzip it anywhere and double-click **`install.bat`**.
 3. Pick your Nun Massacre folder (the one with `Nun Massacre.exe`).
 4. Answer the Power Drill Massacre question: *y* if you have it, then pick its folder.
@@ -77,6 +82,12 @@ The installer adds [BepInEx 5](https://github.com/BepInEx/BepInEx) and the mod t
 3. **Friends:** click **Join &lt;host name&gt;**, or paste the host's lobby code and click **Join**.
 4. In *Play as Nun*, the host picks who the nun is (or Random), and the nun player picks her look.
 5. The host sets the normal Play options (difficulty etc.) and clicks **START GAME**. Everyone is taken in together.
+
+### Different on 1.1.6
+- Press **Play!** in the game's launcher window first.
+- There are no difficulty, scenario, random item or nun look options: that version of the game doesn't have them.
+- The original game gives you one life and no respawn. The mod adds lives (3 shared by default, the host can change it).
+- After an ending or a game over, everyone returns to the lobby instead of the game closing.
 
 ### Controls
 | | |
@@ -104,7 +115,7 @@ As the nun:
 ## Troubleshooting
 - **No panel, or the mod doesn't load:** check `BepInEx\LogOutput.log` in your game folder for `Loading [NunMP ...]`.
 - **"mod version X != host Y"** or **"different game build":** everyone must run the same mod version and the
-  same itch build of the game.
+  same build of the game.
 - **Can't see the host's lobby:** you must be Steam friends, and both of you need Steam running.
   Or use the lobby code: the host clicks **Copy** and sends it to you.
 - **Friends can't hear you / you're too quiet:**
@@ -121,10 +132,12 @@ Delete these from your game folder:
 - `doorstop_config.ini`
 - `.doorstop_version`
 - `changelog.txt`
+- 1.1.6 only: `Nun Massacre_Data\Mono\steam_api.dll`
 
 ## Known limits
 - No joining mid-game. If the host leaves, the session ends.
 - Some puzzle cutscenes and scripted scares only play for the player who triggered them.
+- The 1.1.6 version is new: it's tested with two copies on one PC, not yet between real players over Steam.
 - The larger lobby sizes (more than 2–3 players) have had little real-world testing. Bug reports welcome! Open an [issue](https://github.com/Solendor-S/Nun-Massacre-Multiplayer/issues)
   or email **solendor.queries@gmail.com**.
 
@@ -138,6 +151,10 @@ Requires the .NET SDK (6 or newer) and a Nun Massacre install with BepInEx (run 
    The build references the game's own assemblies from that folder and copies the plugin into its
    `BepInEx/plugins/NunMP/`.
 3. `tools/package.sh` builds the release zip.
+
+**For 1.1.6:** the project is `src116/` (it compiles the shared code in `src/` plus its own version-specific files).
+Take the DLLs from the 1.1.6 zip into `src116/lib/`, or build them with `tools/build_libs116.sh`, then build in
+`src116` the same way. `NM=116 tools/package.sh` makes its zip.
 
 `tools/concentus/` has the recipe for rebuilding `Concentus.dll` from source. `tools/*.sh` are dev scripts
 (bash), mostly two-instance loopback tests driven through a small in-game command bridge.
@@ -156,7 +173,8 @@ Requires the .NET SDK (6 or newer) and a Nun Massacre install with BepInEx (run 
 - [UnityPy](https://github.com/K0lb3/UnityPy) (MIT): used by the optional PDM model export.
 
 **AI disclosure:** this mod was designed with and directed by Solendor-S, and written by Claude (Anthropic) in
-Claude Code. It was tested in loopback and in real Steam playtests with friends.
+Claude Code. The Definitive Edition version was tested in loopback and in real Steam playtests with friends, the 1.1.6 version
+in loopback only.
 
 ## License
 [MIT](LICENSE) for the NunMP source code. Game files and third-party libraries keep their own licenses.

@@ -28,6 +28,6 @@ for i in $(seq 1 40); do sleep 0.5; cur=$(NP)
   maxjump=$(python -I -c "import sys; print(max(float(sys.argv[1]),float(sys.argv[2])))" $maxjump $j); prev=$cur
 done
 echo "nun at $(NP) after; biggest jump in 0.5 s = $maxjump m (warp would be many m; running ~3 m)"
-grep -h -E 'nun retreat|NunReset' /c/Games/NunMassacre-MP/player.log | tail -3
-grep -h -E 'Exception' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | sort | uniq -c | head -5
+grep -h -E 'nun retreat|NunReset' /c/Games/NunMassacre$NM-MP/player.log | tail -3
+grep -h -E 'Exception' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | sort | uniq -c | head -5
 echo "$H $C"

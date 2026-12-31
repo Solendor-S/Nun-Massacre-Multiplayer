@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Linq;
-using HarmonyLib;
 using NunMP.Net;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,10 +25,7 @@ namespace NunMP.Sync
             {
                 if (slot != 0) return;
                 Seed = r.ReadInt32();
-                DifficultyController.CurrentDifficulty = (DifficultyLevel)r.ReadInt32();
-                RandomizeItemLocationsMode.RandomModeEnabled = r.ReadBoolean();
-                TextureSwapper.CurrentID = (TextureSwapID)r.ReadInt32();
-                SkinSwapper.CurrentID = (SkinID)r.ReadInt32();
+                Variant.ReadSettings(r);
                 PlayerPrefs.SetInt("timesPlayed", r.ReadInt32());
                 Session.Mode = r.ReadString();
                 Rules.Read(r);
@@ -46,14 +42,11 @@ namespace NunMP.Sync
             Seed = Random.Range(1, int.MaxValue);
             if (Session.Mode == NunMode.Id && (Rules.NunSlot == 255 || !Session.Peers.ContainsKey(Rules.NunSlot)))
                 Rules.NunSlot = Session.Peers.Keys.ElementAt(Random.Range(0, Session.Peers.Count));
-            if (Session.Mode == NunMode.Id && Rules.NunSkin != 255) SkinSwapper.CurrentID = (SkinID)Rules.NunSkin; // the nun player's pick
+            if (Session.Mode == NunMode.Id && Rules.NunSkin != 255) Variant.SetNunSkin(Rules.NunSkin); // the nun player's pick
             Session.Broadcast(Msg.Start, w =>
             {
                 w.Write(Seed);
-                w.Write((int)DifficultyController.CurrentDifficulty);
-                w.Write(RandomizeItemLocationsMode.RandomModeEnabled);
-                w.Write((int)TextureSwapper.CurrentID);
-                w.Write((int)SkinSwapper.CurrentID);
+                Variant.WriteSettings(w);
                 w.Write(PlayerPrefs.GetInt("timesPlayed", 0));
                 w.Write(Session.Mode);
                 Rules.Write(w);
@@ -64,7 +57,7 @@ namespace NunMP.Sync
         static void Begin()
         {
             Session.GameStarted = true;
-            Plugin.Log.LogInfo($"start: rules={Rules.Describe} seed={Seed} diff={DifficultyController.CurrentDifficulty} scenario={TextureSwapper.CurrentID} skin={SkinSwapper.CurrentID} random={RandomizeItemLocationsMode.RandomModeEnabled}");
+            Plugin.Log.LogInfo($"start: rules={Rules.Describe} seed={Seed} {Variant.Settings}");
             Plugin.Instance.StartCoroutine(WalkMenu());
         }
 
@@ -73,8 +66,8 @@ namespace NunMP.Sync
             for (float t = 0; t < 60f; t += 0.5f)
             {
                 if (SceneManager.GetActiveScene().name == GameScene) yield break;
-                if (Click("Main/GoToPlaySettings")) { yield return new WaitForSecondsRealtime(0.5f); }
-                if (Click("Holder (1)/Skip")) yield break;
+                for (int i = 0; i < Variant.MenuPath.Length; i++)
+                    if (Click(Variant.MenuPath[i])) { if (i == Variant.MenuPath.Length - 1) yield break; yield return new WaitForSecondsRealtime(0.5f); }
                 yield return new WaitForSecondsRealtime(0.5f);
             }
             Plugin.Log.LogWarning("could not reach Skip button; load the game manually");
@@ -89,15 +82,11 @@ namespace NunMP.Sync
         }
 
         // Same seed before the scene's random item/arrangement setup runs => same layout everywhere.
-        [HarmonyPatch(typeof(ArrangementModeController), "Awake")]
-        static class SeedPatch
+        public static void ApplySeed()
         {
-            static void Prefix()
-            {
-                if (!Session.Active || !Session.GameStarted) return;
-                Random.InitState(Seed);
-                Plugin.Log.LogInfo("seeded " + Seed);
-            }
+            if (!Session.Active || !Session.GameStarted) return;
+            Random.InitState(Seed);
+            Plugin.Log.LogInfo("seeded " + Seed);
         }
     }
 }

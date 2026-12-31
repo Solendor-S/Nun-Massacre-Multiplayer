@@ -7,7 +7,7 @@ for P in $H $C; do
   echo "== $P"; ./nm.sh $P "find Lighter Item" | grep -v -E 'Alternate|Inside|Top|^>' | sed 's/ yaw=.*//'
   ./nm.sh $P "find NunMP Radio" | grep -v '^>' | sed 's/ yaw=.*//'
 done
-grep -h -E 'extra lighter|radio\(s\)' /c/Games/NunMassacre-MP/player.log | tail -2
+grep -h -E 'extra lighter|radio\(s\)' /c/Games/NunMassacre$NM-MP/player.log | tail -2
 # open both drawers and look in from the front
 ./nm.sh $H "interact Get Lighter cabinet9/cabinet9(5)" "interact Get Lighter cabinet9/cabinet9(6)" | grep -o 'interacted.*'
 sleep 1.5

@@ -13,5 +13,5 @@ echo "host hp after swing: $(./nm.sh $H lives | tail -1 | grep -o 'hp=[-0-9]*')"
 echo "traps H=$(./nm.sh $H "find NunMP Trap" | grep -c "active=") C=$(./nm.sh $C "find NunMP Trap" | grep -c "active=")"
 ./nm.sh $C "nunkey R" >/dev/null; sleep 1; ./nm.sh $C "nunkey F" >/dev/null; sleep 1; ./nm.sh $C "nunkey G" >/dev/null; sleep 1
 echo "H audio after scream: $(./nm.sh $H audio | tail -1)"
-grep -h -E 'I am the nun|nun AI off|nun puppeted|Exception|no bear trap' /c/Games/NunMassacre-MP/player.log /c/Games/NunMassacre-MP2/player.log | sort | uniq -c | head
+grep -h -E 'I am the nun|nun AI off|nun puppeted|Exception|no bear trap' /c/Games/NunMassacre$NM-MP/player.log /c/Games/NunMassacre$NM-MP2/player.log | sort | uniq -c | head
 echo "$H $C"
